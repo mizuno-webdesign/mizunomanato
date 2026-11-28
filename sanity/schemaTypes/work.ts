@@ -39,11 +39,6 @@ export const work = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: "note",
-      title: "補足（業種など）",
-      type: "string",
-    }),
-    defineField({
       name: "thumbnail",
       title: "サムネイル画像",
       type: "image",
