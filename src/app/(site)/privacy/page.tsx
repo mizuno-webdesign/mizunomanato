@@ -103,6 +103,7 @@ export default function PrivacyPage() {
               "Resend：お問い合わせ内容のメール送信",
               "Google（Gmail）：お問い合わせメールの受信と保管",
               "Google（Google アナリティクス）：アクセスの解析",
+              "Microsoft（Clarity）：アクセスの解析（画面の動きの記録を含みます）",
               "Sanity：記事や事例の内容と画像の配信",
             ]}
           />
@@ -110,7 +111,10 @@ export default function PrivacyPage() {
 
         <Section title="6. アクセス解析と Cookie">
           <p>
-            このサイトは、利用状況を調べるために Google アナリティクスを使っています。Google アナリティクスは Cookie などを使って、閲覧したページ、サイト内の操作（押したボタンやリンク、お問い合わせの送信とその種類など）、端末の情報などを収集し、Google が処理します。当方が、お名前やメールアドレスなど個人を直接特定できる情報を Google アナリティクスに送ることはありません。
+            このサイトは、利用状況を調べるために Google アナリティクスと Microsoft Clarity を使っています。どちらも Cookie などを使って、閲覧したページ、サイト内の操作（押したボタンやリンク、お問い合わせの送信とその種類など）、端末の情報などを収集し、それぞれの事業者が処理します。当方が、お名前やメールアドレスなど個人を直接特定できる情報をこれらのサービスに送ることはありません。
+          </p>
+          <p>
+            Microsoft Clarity は、マウスの動きや画面のスクロールなど、ページ上での操作の記録（セッションの録画）とヒートマップも作成します。Clarity は、入力欄の文字やお問い合わせの内容など、機密性の高い部分を既定でマスクして取得しません。
           </p>
           <List
             items={[
@@ -119,6 +123,9 @@ export default function PrivacyPage() {
               </External>,
               <External key="optout" href="https://tools.google.com/dlpage/gaoptout?hl=ja">
                 Google アナリティクス オプトアウト アドオン（計測を止める拡張機能）
+              </External>,
+              <External key="clarity" href="https://www.microsoft.com/ja-jp/clarity/privacy-notice">
+                Microsoft Clarity のプライバシーに関する声明
               </External>,
             ]}
           />
@@ -157,7 +164,7 @@ export default function PrivacyPage() {
           <p>法令の変更やサイトの内容の変更に合わせて、このポリシーを改定することがあります。改定した内容は、このページに掲載した時点から適用します。</p>
         </Section>
 
-        <p className="type-caption text-ink-sub">制定日：2026年11月26日 ／ 最終改定日：2026年11月27日</p>
+        <p className="type-caption text-ink-sub">制定日：2026年11月26日 ／ 最終改定日：2026年11月30日</p>
       </div>
     </section>
   );

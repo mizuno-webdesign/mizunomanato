@@ -13,6 +13,7 @@ import { INTRO_HEAD_SCRIPT } from "@/lib/intro";
 import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL, pageMetadata } from "@/lib/site";
 
 const GA_ID = "G-377SE17230";
+const CLARITY_ID = "zlrzg5ljzd";
 
 export const metadata: Metadata = {
   ...pageMetadata({ path: "/", title: SITE_TITLE, description: SITE_DESCRIPTION }),
@@ -66,6 +67,14 @@ export default async function RootLayout({
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
               gtag('config', '${GA_ID}');
+            `}</Script>
+            {/* Microsoft Clarity（ヒートマップ・セッション録画。社長指示 2026-11-30） */}
+            <Script id="clarity-init" strategy="lazyOnload">{`
+              (function(c,l,a,r,i,t,y){
+                c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+              })(window, document, "clarity", "script", "${CLARITY_ID}");
             `}</Script>
           </>
         )}
