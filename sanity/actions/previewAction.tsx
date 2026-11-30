@@ -20,7 +20,9 @@ export const previewAction: DocumentActionComponent = (props: DocumentActionProp
     label: "プレビューを開く",
     onHandle: () => {
       const url = `${SITE_URL}/api/studio-preview?slug=${encodeURIComponent(slug)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
+      // サーバー側でReferer（/studio配下からの遷移か）を見て許可するため、
+      // noreferrer/noopenerは付けない（付けるとRefererが送られず403になる）
+      window.open(url, "_blank");
       props.onComplete();
     },
   };
