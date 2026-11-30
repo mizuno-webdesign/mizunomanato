@@ -143,7 +143,7 @@ const components: PortableTextComponents = {
             src={imgUrl}
             alt={value.alt ?? ""}
             loading="lazy"
-            className="block h-auto w-full rounded-inner"
+            className="block h-auto w-full rounded-inner shadow-card ring-1 ring-black/5"
           />
           {value.caption && (
             <figcaption className="mt-2 text-center type-caption text-ink-sub">
