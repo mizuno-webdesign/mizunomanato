@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { track } from "@/lib/analytics";
 
 function readLiked(storageKey: string): boolean {
   try {
@@ -45,6 +46,7 @@ export default function LikeButton({ slug, initialCount }: { slug: string; initi
       if (res.ok) {
         const data = await res.json();
         if (typeof data.likeCount === "number") setCount(data.likeCount);
+        track("article_like", { location: slug });
       } else {
         // 失敗時は押せる状態に戻す
         setLiked(false);

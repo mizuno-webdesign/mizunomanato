@@ -9,6 +9,7 @@
 //   external_click 外部サイトへのリンク                    location, link_url
 //   tool_click     ツールのアイコン                        tool
 //   generate_lead  フォームの送信が成功した（GA4 の推奨名）inquiry_type
+//   article_like   記事の「いいね」ボタンを押した           location（記事のslug）
 
 declare global {
   interface Window {

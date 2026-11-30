@@ -46,9 +46,6 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ likeCount: result.likeCount ?? 0 });
   } catch (e) {
     console.error("Like error:", e);
-    return NextResponse.json(
-      { error: "更新に失敗しました", detail: e instanceof Error ? e.message : String(e) },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "更新に失敗しました" }, { status: 500 });
   }
 }
