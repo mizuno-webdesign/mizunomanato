@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { draftMode } from "next/headers";
+import { headers } from "next/headers";
 import { outfit } from "@/lib/fonts";
 import PlexFallback from "@/components/PlexFallback";
 import { siteSans } from "@/lib/siteSans";
@@ -32,11 +34,16 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // 自分の確認作業（Sanity Studio、下書きのプレビュー）はGAに送らない
+  const [{ isEnabled: isDraft }, hdrs] = await Promise.all([draftMode(), headers()]);
+  const isStudio = hdrs.get("x-is-studio") === "1";
+  const shouldTrack = !isDraft && !isStudio;
+
   return (
     // data-scroll-behavior：画面を移るときは、なめらかスクロールを一時的に切る（Next 16 の指定）
     // data-theme は下のスクリプトが描画の前に付けるため、サーバーの出力との違いは警告しない
@@ -45,17 +52,23 @@ export default function RootLayout({
         <InlineScript html={THEME_INIT_SCRIPT} />
         <InlineScript html={INTRO_HEAD_SCRIPT} />
         {/* 本体（大きい）は、ページの読み込みが終わって手が空いてから読み込む。下の ga-init は先に動くので、
-            それまでの操作の記録は dataLayer にたまり、本体が届いてから送られる。 */}
-        <Script
-          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-          strategy="lazyOnload"
-        />
-        <Script id="ga-init" strategy="afterInteractive">{`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${GA_ID}');
-        `}</Script>
+            それまでの操作の記録は dataLayer にたまり、本体が届いてから送られる。
+            Sanity Studio（/studio）と下書きのプレビュー（Draft Mode）では、自分の確認作業が
+            数字に混ざらないよう、タグ自体を出力しない。 */}
+        {shouldTrack && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+              strategy="lazyOnload"
+            />
+            <Script id="ga-init" strategy="afterInteractive">{`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${GA_ID}');
+            `}</Script>
+          </>
+        )}
       </head>
       <body>
         {children}
