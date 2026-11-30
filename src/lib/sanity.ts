@@ -14,6 +14,16 @@ export const client = createClient({
   useCdn: false,
 });
 
+// 下書き記事のプレビュー（Draft Mode）専用。トークンで下書きも読める
+export const previewClient = createClient({
+  projectId,
+  dataset,
+  apiVersion: "2024-01-01",
+  useCdn: false,
+  token: process.env.SANITY_API_TOKEN,
+  perspective: "previewDrafts",
+});
+
 const builder = createImageUrlBuilder({ projectId, dataset });
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
