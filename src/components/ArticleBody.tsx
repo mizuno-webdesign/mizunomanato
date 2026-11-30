@@ -136,14 +136,21 @@ const components: PortableTextComponents = {
       if (!value?.asset) return null;
       const imgUrl = urlFor(value).width(1440).auto("format").url();
       return (
-        // 画像の縦横比がデータから分からないため、next/image ではなく img を使う
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={imgUrl}
-          alt={value.alt ?? ""}
-          loading="lazy"
-          className="my-8 block h-auto w-full rounded-inner"
-        />
+        <figure className="my-8">
+          {/* 画像の縦横比がデータから分からないため、next/image ではなく img を使う */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imgUrl}
+            alt={value.alt ?? ""}
+            loading="lazy"
+            className="block h-auto w-full rounded-inner"
+          />
+          {value.caption && (
+            <figcaption className="mt-2 text-center type-caption text-ink-sub">
+              {value.caption}
+            </figcaption>
+          )}
+        </figure>
       );
     },
     callout: ({ value }) => <Callout value={value} />,

@@ -73,7 +73,14 @@ export const article = defineType({
             ],
           },
         },
-        { type: "image", options: { hotspot: true } },
+        {
+          type: "image",
+          options: { hotspot: true },
+          fields: [
+            { name: "alt", title: "代替テキスト", type: "string" },
+            { name: "caption", title: "キャプション", type: "string" },
+          ],
+        },
         {
           type: "object",
           name: "callout",
