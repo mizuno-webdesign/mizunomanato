@@ -20,6 +20,7 @@ export default function LikeButton({ slug, initialCount }: { slug: string; initi
   const [liked, setLiked] = useState(false);
   const [checkedStorage, setCheckedStorage] = useState(false);
   const [sending, setSending] = useState(false);
+  const [justLiked, setJustLiked] = useState(false);
   const storageKey = `liked:${slug}`;
 
   if (!checkedStorage && typeof window !== "undefined") {
@@ -31,6 +32,7 @@ export default function LikeButton({ slug, initialCount }: { slug: string; initi
     if (liked || sending) return;
     setSending(true);
     setLiked(true);
+    setJustLiked(true);
     setCount((c) => c + 1);
     try {
       localStorage.setItem(storageKey, "1");
@@ -44,8 +46,9 @@ export default function LikeButton({ slug, initialCount }: { slug: string; initi
         const data = await res.json();
         if (typeof data.likeCount === "number") setCount(data.likeCount);
       } else {
-        // 失敗時は押せる状態に戻す（連打防止のため少し待ってから）
+        // 失敗時は押せる状態に戻す
         setLiked(false);
+        setJustLiked(false);
         setCount((c) => Math.max(c - 1, 0));
         try {
           localStorage.removeItem(storageKey);
@@ -55,6 +58,7 @@ export default function LikeButton({ slug, initialCount }: { slug: string; initi
       }
     } catch {
       setLiked(false);
+      setJustLiked(false);
       setCount((c) => Math.max(c - 1, 0));
       try {
         localStorage.removeItem(storageKey);
@@ -74,6 +78,7 @@ export default function LikeButton({ slug, initialCount }: { slug: string; initi
       aria-pressed={liked}
       className="flex items-center gap-2 rounded-full border border-ink-sub/35 px-4 py-2 type-caption text-ink-sub transition-colors duration-150 hover:bg-hover disabled:cursor-default disabled:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
+      {/* アイコン: Tabler Icons「thumb-up」（outline、MIT License）。押した瞬間だけ揺れる */}
       <svg
         viewBox="0 0 24 24"
         width="16"
@@ -81,10 +86,14 @@ export default function LikeButton({ slug, initialCount }: { slug: string; initi
         fill={liked ? "currentColor" : "none"}
         stroke="currentColor"
         strokeWidth="2"
-        className={liked ? "text-accent" : "text-ink-sub"}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={`${liked ? "text-accent" : "text-ink-sub"} ${justLiked ? "animate-like-wiggle" : ""}`}
         aria-hidden="true"
+        onAnimationEnd={() => setJustLiked(false)}
       >
-        <path d="M12 21s-7.5-4.6-10-9.1C.3 8.6 1.8 5 5.2 5c1.9 0 3.4 1 4.8 2.7C11.4 6 12.9 5 14.8 5c3.4 0 4.9 3.6 3.2 6.9C19.5 16.4 12 21 12 21z" strokeLinejoin="round" />
+        <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+        <path d="M7 11v8a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1h3a4 4 0 0 0 4 -4v-1a2 2 0 0 1 4 0v5h3a2 2 0 0 1 2 2l-1 5a2 3 0 0 1 -2 2h-7a3 3 0 0 1 -3 -3" />
       </svg>
       <span>{liked ? "いいねしました" : "いいね"}</span>
       <span aria-hidden="true">・{count}</span>

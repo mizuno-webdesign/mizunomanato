@@ -28,15 +28,15 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   const { slug } = await params;
 
-  const article = await previewClient.fetch(
-    `*[_type == "article" && slug.current == $slug][0]{_id}`,
-    { slug }
-  );
-  if (!article) {
-    return NextResponse.json({ error: "記事が見つかりません" }, { status: 404 });
-  }
-
   try {
+    const article = await previewClient.fetch(
+      `*[_type == "article" && slug.current == $slug][0]{_id}`,
+      { slug }
+    );
+    if (!article) {
+      return NextResponse.json({ error: "記事が見つかりません" }, { status: 404 });
+    }
+
     const result = await previewClient
       .patch(article._id)
       .setIfMissing({ likeCount: 0 })
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     return NextResponse.json({ likeCount: result.likeCount ?? 0 });
   } catch (e) {
-    console.error("Like patch error:", e);
+    console.error("Like error:", e);
     return NextResponse.json(
       { error: "更新に失敗しました", detail: e instanceof Error ? e.message : String(e) },
       { status: 500 }

@@ -190,6 +190,31 @@ html[data-intro] body > * {
   }
 }
 
+/* いいねボタンのアイコン。押した瞬間だけ揺れる（社長指示 2026-11-30）。 */
+@keyframes like-wiggle {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  30% {
+    transform: scale(1.3) rotate(-15deg);
+  }
+  60% {
+    transform: scale(1.15) rotate(10deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+.animate-like-wiggle {
+  animation: like-wiggle 0.4s ease-out;
+  transform-origin: 70% 70%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-like-wiggle {
+    animation: none;
+  }
+}
+
 /* TOOLS の帯。同じ並びを2つ置き、半分の幅だけ流してつなぐ。
    ホバー中は止めずに、ゆっくりにする（MarqueeViewport.tsx が playbackRate を動かす）。 */
 @keyframes marquee {
