@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { THEME_COLORS, THEME_KEY } from "@/lib/theme";
+import { track } from "@/lib/analytics";
 
 type Theme = "light" | "dark";
 const QUERY = "(prefers-color-scheme: dark)";
@@ -65,6 +66,7 @@ export function useTheme() {
       // 保存できない環境でも、表示の切り替えはする
     }
     apply(next);
+    track("theme_toggle", { theme: next });
   };
 
   return { theme, toggle };

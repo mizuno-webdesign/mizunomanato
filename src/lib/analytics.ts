@@ -10,6 +10,7 @@
 //   tool_click     ツールのアイコン                        tool
 //   generate_lead  フォームの送信が成功した（GA4 の推奨名）inquiry_type
 //   article_like   記事の「いいね」ボタンを押した           location（記事のslug）
+//   theme_toggle   ダークモードの切り替え                  theme（切り替え後の表示：light/dark）
 
 declare global {
   interface Window {
