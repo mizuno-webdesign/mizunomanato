@@ -36,11 +36,19 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     return NextResponse.json({ error: "記事が見つかりません" }, { status: 404 });
   }
 
-  const result = await previewClient
-    .patch(article._id)
-    .setIfMissing({ likeCount: 0 })
-    .inc({ likeCount: 1 })
-    .commit({ returnDocuments: true });
+  try {
+    const result = await previewClient
+      .patch(article._id)
+      .setIfMissing({ likeCount: 0 })
+      .inc({ likeCount: 1 })
+      .commit({ returnDocuments: true });
 
-  return NextResponse.json({ likeCount: result.likeCount ?? 0 });
+    return NextResponse.json({ likeCount: result.likeCount ?? 0 });
+  } catch (e) {
+    console.error("Like patch error:", e);
+    return NextResponse.json(
+      { error: "更新に失敗しました", detail: e instanceof Error ? e.message : String(e) },
+      { status: 500 }
+    );
+  }
 }
