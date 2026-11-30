@@ -80,7 +80,7 @@ export default async function ArticlePage({
   const article = await getArticle(slug, isDraft);
   if (!article) notFound();
 
-  const relatedArticles = await getRelatedArticles(slug, 4);
+  const relatedArticles = await getRelatedArticles(slug, 2);
 
   const imgUrl = article.mainImage?.asset
     ? urlFor(article.mainImage).width(1440).auto("format").url()
