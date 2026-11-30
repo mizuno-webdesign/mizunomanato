@@ -46,6 +46,7 @@ export const work = defineType({
       title: "サムネイル画像",
       type: "image",
       options: { hotspot: true },
+      fields: [{ name: "alt", title: "代替テキスト", type: "string" }],
     }),
     defineField({
       name: "description",

@@ -17,7 +17,7 @@ type Work = {
   slug?: { current?: string };
   category?: string;
   date?: string;
-  thumbnail?: { asset: { _ref: string } };
+  thumbnail?: { asset: { _ref: string }; alt?: string };
 };
 
 const DESCRIPTION =
@@ -58,7 +58,7 @@ export default async function WorksPage() {
                   {w.thumbnail?.asset && (
                     <Image
                       src={urlFor(w.thumbnail).width(1200).auto("format").url()}
-                      alt=""
+                      alt={w.thumbnail.alt ?? ""}
                       fill
                       // 1行目（3件まで）は最初の画面に出るので後回しにしない。先頭は優先して取得する
                       loading={i < 3 ? "eager" : "lazy"}

@@ -133,7 +133,7 @@ export default function StackedHome({
                     <Link href={`/works/${w.slug}`} className="group block rounded-[10px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                       <span className="relative block aspect-[5/3] overflow-hidden rounded-[10px] bg-sunken">
                         {w.image && (
-                          <Image src={w.image} alt="" fill sizes="(min-width: 1024px) 240px, 45vw" className="object-cover transition-[scale] duration-300 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
+                          <Image src={w.image} alt={`${w.title} のサイト画面`} fill sizes="(min-width: 1024px) 240px, 45vw" className="object-cover transition-[scale] duration-300 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
                         )}
                       </span>
                       <span className="mt-1.5 block type-caption text-[var(--top-ink)]">{w.title}</span>

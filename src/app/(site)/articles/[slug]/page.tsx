@@ -135,7 +135,11 @@ export default async function ArticlePage({
             {/* 画像があるときだけ表示する（無いときの代わりの絵は出さない。見出しと重複するため） */}
             {imgUrl && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={imgUrl} alt="" className="mt-6 block h-auto w-full rounded-inner" />
+              <img
+                src={imgUrl}
+                alt={article.mainImage?.alt ?? ""}
+                className="mt-6 block h-auto w-full rounded-inner"
+              />
             )}
 
             {hasToc && <TocDisclosure items={toc} />}

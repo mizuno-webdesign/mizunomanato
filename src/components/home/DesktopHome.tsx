@@ -227,7 +227,7 @@ export default function DesktopHome({
               <Link key={w._id} href={`/works/${w.slug}`} className="group outline-none">
                 <span style={{ ...box({ x, y: 737, w: 299, h: 179 }), overflow: "hidden", borderRadius: u(10), background: "var(--color-sunken)" }}>
                   {w.image && (
-                    <Image src={w.image} alt="" fill sizes="22vw" className="object-cover transition-[scale] duration-300 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
+                    <Image src={w.image} alt={`${w.title} のサイト画面`} fill sizes="22vw" className="object-cover transition-[scale] duration-300 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
                   )}
                 </span>
                 {/* 入りきらない題名は「…」で省略する */}

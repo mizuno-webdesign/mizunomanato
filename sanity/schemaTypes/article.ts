@@ -31,6 +31,7 @@ export const article = defineType({
       title: "メイン画像（OGP・サムネイル用）",
       type: "image",
       options: { hotspot: true },
+      fields: [{ name: "alt", title: "代替テキスト", type: "string" }],
     }),
     defineField({
       name: "body",
