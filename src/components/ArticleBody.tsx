@@ -31,7 +31,7 @@ const CALLOUT_LABEL: Record<string, string> = {
 function Callout({ value }: { value: any }) {
   const label = CALLOUT_LABEL[value.kind] ?? CALLOUT_LABEL.note;
   return (
-    <aside className="my-8 rounded-inner border-l-2 border-accent bg-sunken px-5 py-4 text-[15px] leading-[2] text-ink">
+    <aside className="my-8 rounded-inner bg-sunken px-5 py-4 text-[15px] leading-[2] text-ink">
       <p className="type-caption mb-2 font-semibold text-accent">
         {label}
         {value.title ? `：${value.title}` : ""}
