@@ -4,6 +4,7 @@ import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import ArticleBody from "@/components/ArticleBody";
 import AuthorCard from "@/components/AuthorCard";
+import LikeButton from "@/components/LikeButton";
 import RelatedArticles from "@/components/RelatedArticles";
 import { TocAside, TocDisclosure } from "@/components/TableOfContents";
 import CtaBand from "@/components/home/CtaBand";
@@ -28,16 +29,17 @@ type Article = {
   publishedAt: string;
   _updatedAt: string;
   noindex?: boolean;
+  likeCount?: number;
 };
 
 async function getArticle(slug: string, isDraft: boolean): Promise<Article | null> {
   // Draft Mode中は未公開（publishedAt未設定）の記事も見られるようにする
   const query = isDraft
     ? `*[_type == "article" && slug.current == $slug][0] {
-        _id, title, slug, excerpt, mainImage, body, tags, publishedAt, _updatedAt, noindex
+        _id, title, slug, excerpt, mainImage, body, tags, publishedAt, _updatedAt, noindex, likeCount
       }`
     : `*[_type == "article" && slug.current == $slug && defined(publishedAt) && publishedAt <= now()][0] {
-        _id, title, slug, excerpt, mainImage, body, tags, publishedAt, _updatedAt, noindex
+        _id, title, slug, excerpt, mainImage, body, tags, publishedAt, _updatedAt, noindex, likeCount
       }`;
   return (isDraft ? previewClient : client).fetch(query, { slug });
 }
@@ -150,7 +152,11 @@ export default async function ArticlePage({
               </div>
             )}
 
-            <p className="mt-12 text-center">
+            <div className="mt-10 flex justify-center">
+              <LikeButton slug={article.slug.current} initialCount={article.likeCount ?? 0} />
+            </div>
+
+            <p className="mt-6 text-center">
               <Link
                 href="/articles"
                 className="inline-block rounded-full px-4 py-3 type-caption text-ink-sub hover:text-ink hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-accent"

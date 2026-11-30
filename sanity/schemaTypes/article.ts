@@ -204,6 +204,14 @@ export const article = defineType({
       type: "boolean",
       initialValue: false,
     }),
+    defineField({
+      name: "likeCount",
+      title: "いいね数",
+      description: "サイト上の「いいね」ボタンから自動で増える件数。ここで手入力はしない。",
+      type: "number",
+      initialValue: 0,
+      readOnly: true,
+    }),
   ],
   orderings: [
     {
