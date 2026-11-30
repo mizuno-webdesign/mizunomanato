@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { draftMode } from "next/headers";
 import { notFound } from "next/navigation";
 import ArticleBody from "@/components/ArticleBody";
 import AuthorCard from "@/components/AuthorCard";
@@ -7,7 +8,7 @@ import RelatedArticles from "@/components/RelatedArticles";
 import { TocAside, TocDisclosure } from "@/components/TableOfContents";
 import CtaBand from "@/components/home/CtaBand";
 import { formatDate } from "@/lib/date";
-import { client, getRelatedArticles, urlFor } from "@/lib/sanity";
+import { client, previewClient, getRelatedArticles, urlFor } from "@/lib/sanity";
 import { extractToc } from "@/lib/toc";
 import JsonLd from "@/components/JsonLd";
 import { plex } from "@/lib/fontsPlex";
@@ -29,13 +30,16 @@ type Article = {
   noindex?: boolean;
 };
 
-async function getArticle(slug: string): Promise<Article | null> {
-  return client.fetch(
-    `*[_type == "article" && slug.current == $slug && defined(publishedAt) && publishedAt <= now()][0] {
-      _id, title, slug, excerpt, mainImage, body, tags, publishedAt, _updatedAt, noindex
-    }`,
-    { slug }
-  );
+async function getArticle(slug: string, isDraft: boolean): Promise<Article | null> {
+  // Draft Mode中は未公開（publishedAt未設定）の記事も見られるようにする
+  const query = isDraft
+    ? `*[_type == "article" && slug.current == $slug][0] {
+        _id, title, slug, excerpt, mainImage, body, tags, publishedAt, _updatedAt, noindex
+      }`
+    : `*[_type == "article" && slug.current == $slug && defined(publishedAt) && publishedAt <= now()][0] {
+        _id, title, slug, excerpt, mainImage, body, tags, publishedAt, _updatedAt, noindex
+      }`;
+  return (isDraft ? previewClient : client).fetch(query, { slug });
 }
 
 export async function generateMetadata({
@@ -44,7 +48,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const article = await getArticle(slug);
+  const { isEnabled: isDraft } = await draftMode();
+  const article = await getArticle(slug, isDraft);
   if (!article) return {};
 
   return {
@@ -71,7 +76,8 @@ export default async function ArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = await getArticle(slug);
+  const { isEnabled: isDraft } = await draftMode();
+  const article = await getArticle(slug, isDraft);
   if (!article) notFound();
 
   const relatedArticles = await getRelatedArticles(slug, 4);
@@ -80,20 +86,28 @@ export default async function ArticlePage({
     ? urlFor(article.mainImage).width(1440).auto("format").url()
     : null;
   const toc = extractToc(article.body);
-  // 構造化データの更新日。公開日をあとから指定した記事で、更新日が公開日より前にならないようにする
+  // 構造化データの更新日。公開日をあとから指定した記事で、更新日が公開日より前にならないようにする。
+  // Draft Modeでは公開日が未設定のことがあるため、その場合は更新日をそのまま使う
   const modifiedAt =
-    new Date(article._updatedAt) > new Date(article.publishedAt) ? article._updatedAt : article.publishedAt;
+    article.publishedAt && new Date(article._updatedAt) > new Date(article.publishedAt)
+      ? article._updatedAt
+      : article.publishedAt ?? article._updatedAt;
   const hasToc = toc.length > 0;
 
   return (
     <>
+      {isDraft && (
+        <p className="mb-4 rounded-full bg-amber-100 px-4 py-2 text-center type-caption text-amber-900">
+          プレビュー中（下書き・非公開）
+        </p>
+      )}
       <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "BlogPosting",
           headline: article.title,
           description: article.excerpt,
-          datePublished: article.publishedAt,
+          datePublished: article.publishedAt ?? article._updatedAt,
           dateModified: modifiedAt,
           mainEntityOfPage: `${SITE_URL}/articles/${article.slug.current}`,
           image: imgUrl ?? `${SITE_URL}/opengraph-image`,
