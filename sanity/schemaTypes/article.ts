@@ -53,6 +53,7 @@ export const article = defineType({
             decorators: [
               { title: "太字", value: "strong" },
               { title: "斜体", value: "em" },
+              { title: "コード", value: "code" },
             ],
             annotations: [
               {
@@ -73,6 +74,104 @@ export const article = defineType({
           },
         },
         { type: "image", options: { hotspot: true } },
+        {
+          type: "object",
+          name: "callout",
+          title: "注釈ボックス",
+          fields: [
+            {
+              name: "kind",
+              title: "種類",
+              type: "string",
+              options: {
+                list: [
+                  { title: "補足（Note）", value: "note" },
+                  { title: "ポイント（Tip）", value: "tip" },
+                  { title: "まとめ（チェックリスト）", value: "summary" },
+                ],
+                layout: "radio",
+              },
+              initialValue: "note",
+              validation: (Rule) => Rule.required(),
+            },
+            {
+              name: "title",
+              title: "見出し（省略可）",
+              type: "string",
+            },
+            {
+              name: "body",
+              title: "内容",
+              type: "array",
+              of: [
+                {
+                  type: "block",
+                  styles: [{ title: "本文", value: "normal" }],
+                  lists: [{ title: "箇条書き", value: "bullet" }],
+                  marks: {
+                    decorators: [
+                      { title: "太字", value: "strong" },
+                      { title: "コード", value: "code" },
+                    ],
+                  },
+                },
+              ],
+            },
+          ],
+          preview: {
+            select: { kind: "kind", title: "title" },
+            prepare({ kind, title }) {
+              const label =
+                kind === "tip" ? "ポイント" : kind === "summary" ? "まとめ" : "補足";
+              return { title: `【${label}】${title ?? ""}` };
+            },
+          },
+        },
+        {
+          type: "object",
+          name: "table",
+          title: "表",
+          fields: [
+            {
+              name: "rows",
+              title: "行",
+              type: "array",
+              of: [
+                {
+                  type: "object",
+                  name: "row",
+                  title: "行",
+                  fields: [
+                    {
+                      name: "cells",
+                      title: "セル（左から順に）",
+                      type: "array",
+                      of: [{ type: "string" }],
+                    },
+                  ],
+                  preview: {
+                    select: { cells: "cells" },
+                    prepare({ cells }) {
+                      return { title: (cells ?? []).join(" / ") };
+                    },
+                  },
+                },
+              ],
+            },
+            {
+              name: "hasHeaderRow",
+              title: "1行目を見出し行にする",
+              type: "boolean",
+              initialValue: true,
+            },
+          ],
+          preview: {
+            select: { rows: "rows" },
+            prepare({ rows }) {
+              return { title: `表（${rows?.length ?? 0}行）` };
+            },
+          },
+        },
       ],
     }),
     defineField({

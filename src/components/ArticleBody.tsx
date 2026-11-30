@@ -2,6 +2,81 @@ import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import { urlFor } from "@/lib/sanity";
 import { headingId } from "@/lib/toc";
 
+// コールアウト（注釈ボックス）内の本文用。本文側より装飾を絞った簡易版
+const calloutBodyComponents: PortableTextComponents = {
+  block: {
+    normal: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
+  },
+  list: {
+    bullet: ({ children }) => <ul className="mb-3 list-disc pl-5 last:mb-0">{children}</ul>,
+  },
+  listItem: {
+    bullet: ({ children }) => <li className="mb-1 last:mb-0">{children}</li>,
+  },
+  marks: {
+    strong: ({ children }) => <strong className="font-bold">{children}</strong>,
+    code: ({ children }) => (
+      <code className="rounded-sm bg-sunken px-1.5 py-0.5 font-mono text-[0.9em]">{children}</code>
+    ),
+  },
+};
+
+const CALLOUT_LABEL: Record<string, string> = {
+  note: "補足",
+  tip: "ポイント",
+  summary: "まとめ",
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function Callout({ value }: { value: any }) {
+  const label = CALLOUT_LABEL[value.kind] ?? CALLOUT_LABEL.note;
+  return (
+    <aside className="my-8 rounded-inner border-l-2 border-accent bg-sunken px-5 py-4 text-[15px] leading-[2] text-ink">
+      <p className="type-caption mb-2 font-semibold text-accent">
+        {label}
+        {value.title ? `：${value.title}` : ""}
+      </p>
+      {value.body && <PortableText value={value.body} components={calloutBodyComponents} />}
+    </aside>
+  );
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function ArticleTable({ value }: { value: any }) {
+  const rows: { cells?: string[] }[] = value?.rows ?? [];
+  if (rows.length === 0) return null;
+  const [headerRow, ...bodyRows] = value.hasHeaderRow ? rows : [null, ...rows];
+
+  return (
+    <div className="my-8 overflow-x-auto rounded-inner border border-line">
+      <table className="w-full border-collapse text-[14px] leading-[1.7] text-ink">
+        {headerRow && (
+          <thead>
+            <tr className="bg-sunken">
+              {(headerRow.cells ?? []).map((cell, i) => (
+                <th key={i} className="border-b border-line px-4 py-2 text-left font-semibold">
+                  {cell}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        )}
+        <tbody>
+          {bodyRows.map((row, i) => (
+            <tr key={i} className="border-b border-line last:border-b-0">
+              {(row?.cells ?? []).map((cell, j) => (
+                <td key={j} className="px-4 py-2 align-top">
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 // 記事本文（社長承認 2026-11-25）：TOP と同じ書体と文字サイズの段階（20／17／15）を使い、行間は広めにする。
 // 見出しの scroll-mt は、目次から移動したときに上部の固定ナビへ隠れないための余白。
 // 余白は「上を広く、下を狭く」。先頭の要素だけは上の余白を消す（呼び出し側の [&>*:first-child]:mt-0）。
@@ -40,6 +115,11 @@ const components: PortableTextComponents = {
   marks: {
     strong: ({ children }) => <strong className="font-bold">{children}</strong>,
     em: ({ children }) => <em>{children}</em>,
+    code: ({ children }) => (
+      <code className="rounded-sm bg-sunken px-1.5 py-0.5 font-mono text-[0.9em] text-ink">
+        {children}
+      </code>
+    ),
     link: ({ value, children }) => (
       <a
         href={value?.href}
@@ -66,6 +146,8 @@ const components: PortableTextComponents = {
         />
       );
     },
+    callout: ({ value }) => <Callout value={value} />,
+    table: ({ value }) => <ArticleTable value={value} />,
   },
 };
 
