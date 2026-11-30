@@ -20,12 +20,14 @@ type Work = {
   seoDescription?: string;
   thumbnail?: { asset: { _ref: string } };
   slug: { current: string };
+  relatedArticle?: { title: string; slug: { current: string } };
 };
 
 async function getWork(slug: string): Promise<Work | null> {
   return client.fetch(
     `*[_type == "work" && slug.current == $slug][0] {
-      _id, title, slug, category, date, description, seoTitle, seoDescription, thumbnail
+      _id, title, slug, category, date, description, seoTitle, seoDescription, thumbnail,
+      relatedArticle->{title, slug}
     }`,
     { slug }
   );
@@ -107,6 +109,21 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
           <div className="mt-10 text-[15px] leading-[2] break-words whitespace-pre-wrap text-ink">
             {withLinks(work.description)}
           </div>
+        )}
+
+        {work.relatedArticle && (
+          <Link
+            href={`/articles/${work.relatedArticle.slug.current}`}
+            className="mt-10 flex items-center justify-between gap-4 rounded-inner bg-hover p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <span>
+              <span className="block type-caption text-ink-sub">この事例について書いた記事</span>
+              <span className="type-body mt-1 block text-ink">{work.relatedArticle.title}</span>
+            </span>
+            <span aria-hidden="true" className="type-caption text-ink-sub">
+              読む →
+            </span>
+          </Link>
         )}
 
         <p className="mt-12 text-center">

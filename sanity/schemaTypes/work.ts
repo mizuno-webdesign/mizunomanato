@@ -55,6 +55,13 @@ export const work = defineType({
       rows: 4,
     }),
     defineField({
+      name: "relatedArticle",
+      title: "関連記事",
+      description: "この事例について書いた記事があれば選ぶ。事例ページの下に「この事例について書いた記事」として表示される。",
+      type: "reference",
+      to: [{ type: "article" }],
+    }),
+    defineField({
       name: "seoTitle",
       title: "検索用タイトル",
       description: `検索結果の見出し。後ろの「 — Manato Mizuno」は自動で付くので入れません（合計が${TITLE_MAX}を超えると付きません）。全角を1、半角を0.5と数えて${TITLE_MAX}まで。空欄なら「タイトル の制作事例」になります。`,
