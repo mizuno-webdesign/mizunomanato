@@ -11,6 +11,7 @@ import CtaBand from "@/components/home/CtaBand";
 import { formatDate } from "@/lib/date";
 import { client, previewClient, getRelatedArticles, urlFor } from "@/lib/sanity";
 import { extractToc } from "@/lib/toc";
+import { extractFaq } from "@/lib/faq";
 import JsonLd from "@/components/JsonLd";
 import { plex } from "@/lib/fontsPlex";
 import { pageTitle } from "@/lib/seo";
@@ -88,6 +89,7 @@ export default async function ArticlePage({
     ? urlFor(article.mainImage).width(1440).auto("format").url()
     : null;
   const toc = extractToc(article.body);
+  const faqs = extractFaq(article.body);
   // 構造化データの更新日。公開日をあとから指定した記事で、更新日が公開日より前にならないようにする。
   // Draft Modeでは公開日が未設定のことがあるため、その場合は更新日をそのまま使う
   const modifiedAt =
@@ -116,6 +118,19 @@ export default async function ArticlePage({
           author: { "@type": "Person", name: SITE_NAME, url: `${SITE_URL}/about` },
         }}
       />
+      {faqs.length > 0 && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: faqs.map((faq) => ({
+              "@type": "Question",
+              name: faq.question,
+              acceptedAnswer: { "@type": "Answer", text: faq.answer },
+            })),
+          }}
+        />
+      )}
       {/* 横幅は枠（TOP と同じ）いっぱい。目次があるときは右に列を足す。本文はカードの中で最大760pxにする。
           列は grid-cols の minmax(0,…) で、長い英数字があっても広がらないようにする。 */}
       <div
