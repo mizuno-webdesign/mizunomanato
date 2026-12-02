@@ -1,6 +1,8 @@
 import { PortableText, type PortableTextComponents } from "@portabletext/react";
 import { urlFor } from "@/lib/sanity";
 import { headingId } from "@/lib/toc";
+import FaqAccordion from "@/components/FaqAccordion";
+import CompareCardIcon from "@/components/CompareCardIcon";
 
 // コールアウト（注釈ボックス）内の本文用。本文側より装飾を絞った簡易版
 const calloutBodyComponents: PortableTextComponents = {
@@ -155,8 +157,36 @@ const components: PortableTextComponents = {
     },
     callout: ({ value }) => <Callout value={value} />,
     table: ({ value }) => <ArticleTable value={value} />,
+    faq: ({ value }) => <FaqAccordion items={value?.items ?? []} />,
+    compareCards: ({ value }) => <CompareCards value={value} />,
   },
 };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function CompareCards({ value }: { value: any }) {
+  const cards: { title: string; icon: string; points: string[] }[] = value?.cards ?? [];
+  if (cards.length === 0) return null;
+
+  return (
+    <div className="my-8 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      {cards.map((card, i) => (
+        <div key={i} className="rounded-card border border-line bg-hover px-5 py-[18px]">
+          <div className="mb-3.5 flex items-center gap-2.5">
+            <CompareCardIcon name={card.icon} />
+            <p className="text-[17px] leading-[1.4] font-semibold text-heading">{card.title}</p>
+          </div>
+          <ul className="list-disc pl-5 text-[15px] leading-[1.7] text-ink">
+            {card.points.map((point, j) => (
+              <li key={j} className="mb-2 last:mb-0">
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function ArticleBody({
   body,

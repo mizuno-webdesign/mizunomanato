@@ -18,12 +18,33 @@ export type FaqItem = {
   answer: string;
 };
 
+// faqブロック（FaqAccordion）内のPortable Text配列を、構造化データ用のプレーンテキストに変換する
+function blocksToText(blocks: PortableTextBlock[] | undefined): string {
+  if (!Array.isArray(blocks)) return "";
+  return blocks
+    .filter((b) => b?._type === "block")
+    .map(blockText)
+    .filter(Boolean)
+    .join("\n");
+}
+
 export function extractFaq(body: PortableTextBlock[] | undefined): FaqItem[] {
   if (!Array.isArray(body)) return [];
 
   const faqs: FaqItem[] = [];
   for (let i = 0; i < body.length; i++) {
     const block = body[i];
+
+    // faqブロック（アコーディオン）：items配列からそのまま抽出
+    if (block?._type === "faq") {
+      for (const item of block.items ?? []) {
+        const question = (item?.question ?? "").trim();
+        const answer = blocksToText(item?.answer);
+        if (question && answer) faqs.push({ question, answer });
+      }
+      continue;
+    }
+
     if (block?._type !== "block" || block.style !== "h3") continue;
     const text = blockText(block);
     if (!text.startsWith("Q.")) continue;

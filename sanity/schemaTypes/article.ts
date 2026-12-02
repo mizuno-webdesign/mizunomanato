@@ -180,6 +180,133 @@ export const article = defineType({
             },
           },
         },
+        {
+          type: "object",
+          name: "faq",
+          title: "FAQアコーディオン",
+          fields: [
+            {
+              name: "items",
+              title: "質問と回答",
+              type: "array",
+              of: [
+                {
+                  type: "object",
+                  name: "faqItem",
+                  title: "Q&A",
+                  fields: [
+                    {
+                      name: "question",
+                      title: "質問",
+                      type: "string",
+                      validation: (Rule) => Rule.required(),
+                    },
+                    {
+                      name: "answer",
+                      title: "回答",
+                      type: "array",
+                      of: [
+                        {
+                          type: "block",
+                          styles: [{ title: "本文", value: "normal" }],
+                          lists: [{ title: "箇条書き", value: "bullet" }],
+                          marks: {
+                            decorators: [
+                              { title: "太字", value: "strong" },
+                              { title: "コード", value: "code" },
+                            ],
+                          },
+                        },
+                      ],
+                      validation: (Rule) => Rule.required(),
+                    },
+                  ],
+                  preview: {
+                    select: { question: "question" },
+                    prepare({ question }) {
+                      return { title: question };
+                    },
+                  },
+                },
+              ],
+              validation: (Rule) => Rule.required().min(1),
+            },
+          ],
+          preview: {
+            select: { items: "items" },
+            prepare({ items }) {
+              return { title: `FAQ（${items?.length ?? 0}件）` };
+            },
+          },
+        },
+        {
+          type: "object",
+          name: "compareCards",
+          title: "比較カード",
+          fields: [
+            {
+              name: "cards",
+              title: "カード",
+              type: "array",
+              of: [
+                {
+                  type: "object",
+                  name: "compareCard",
+                  title: "カード",
+                  fields: [
+                    {
+                      name: "title",
+                      title: "見出し",
+                      type: "string",
+                      validation: (Rule) => Rule.required(),
+                    },
+                    {
+                      name: "icon",
+                      title: "アイコン",
+                      type: "string",
+                      options: {
+                        list: [
+                          { title: "チェック", value: "check" },
+                          { title: "バツ", value: "x" },
+                          { title: "人", value: "user" },
+                          { title: "複数人", value: "users" },
+                          { title: "シールド", value: "shield" },
+                          { title: "雷（スピード）", value: "zap" },
+                          { title: "工具（カスタマイズ）", value: "tool" },
+                          { title: "タグ（価格）", value: "tag" },
+                          { title: "時計", value: "clock" },
+                          { title: "矢印（成長）", value: "trendingUp" },
+                        ],
+                      },
+                      initialValue: "check",
+                      validation: (Rule) => Rule.required(),
+                    },
+                    {
+                      name: "points",
+                      title: "箇条書き",
+                      type: "array",
+                      of: [{ type: "string" }],
+                      validation: (Rule) => Rule.required().min(1),
+                    },
+                  ],
+                  preview: {
+                    select: { title: "title", icon: "icon" },
+                    prepare({ title, icon }) {
+                      return { title, subtitle: icon };
+                    },
+                  },
+                },
+              ],
+              validation: (Rule) => Rule.required().min(2).max(3),
+            },
+          ],
+          preview: {
+            select: { cards: "cards" },
+            prepare({ cards }) {
+              return { title: `比較カード（${cards?.length ?? 0}件）` };
+            },
+          },
+        },
       ],
     }),
     defineField({
