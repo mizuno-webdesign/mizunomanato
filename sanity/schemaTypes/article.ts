@@ -321,6 +321,7 @@ export const article = defineType({
       name: "publishedAt",
       title: "公開日",
       type: "datetime",
+      options: { displayTimeZone: "Asia/Tokyo", allowTimeZoneSwitch: false },
       initialValue: () => new Date().toISOString(),
       validation: (Rule) => Rule.required(),
     }),
